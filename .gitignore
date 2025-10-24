@@ -1,0 +1,54 @@
+# .NET / Visual Studio build outputs
+bin/
+obj/
+[Bb]uild/
+[Ll]og/
+[Tt]est[Rr]esult*/
+
+# VS Code / VS
+.vscode/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.userprefs
+
+# ASP.NET scaffolding / publish
+wwwroot/lib/
+*.Publish.xml
+*.pubxml
+*.pubxml.user
+
+# OS/Tooling
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# Rider
+.idea/
+*.sln.iml
+
+# Resharper
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+# Other
+*.swp
+*.swo
+
+# Specific project artifacts (ensure output folders are ignored)
+src/NotesMvc/bin/
+src/NotesMvc/obj/
+
+# Node (if any)
+node_modules/
+
+# Secrets (keep dev config, but ignore user-specific files)
+*.Secret.json

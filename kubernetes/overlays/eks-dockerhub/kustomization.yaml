@@ -1,0 +1,20 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: notes
+resources:
+  - ../../base
+  - storageclass.yaml
+images:
+  - name: hussein9/notes-mvc
+    newName: hussein9/notes-mvc
+    newTag: v2
+patches:
+  - target:
+      group: apps
+      version: v1
+      kind: StatefulSet
+      name: mongodb
+    patch: |-
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/storageClassName
+        value: ebs-sc
