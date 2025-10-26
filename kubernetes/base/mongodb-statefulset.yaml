@@ -25,7 +25,7 @@ spec:
       name: mongo-data
     spec:
       accessModes: ["ReadWriteOnce"]
-      storageClassName: ""     # set in overlay
+      storageClassName: "ebs-sc"    
       resources:
         requests:
           storage: 1Gi

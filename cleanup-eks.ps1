@@ -3,6 +3,21 @@ Param(
   [string]$StackName = "notes-eks-stack"
 )
 
+
+if ([string]::IsNullOrWhiteSpace($Region)) {
+  if (-not [string]::IsNullOrWhiteSpace($env:AWS_REGION)) {
+    $Region = $env:AWS_REGION
+  } elseif (-not [string]::IsNullOrWhiteSpace($env:AWS_DEFAULT_REGION)) {
+    $Region = $env:AWS_DEFAULT_REGION
+  } else {
+    $Region = "eu-west-1"
+  }
+}
+
+if ([string]::IsNullOrWhiteSpace($StackName)) {
+  $StackName = "notes-eks-stack"
+}
+
 Write-Host "This will delete CloudFormation stack '$StackName' in $Region (EKS, NodeGroup, VPC)." -ForegroundColor Yellow
 $confirm = Read-Host "Type DELETE to confirm"
 if ($confirm -ne "DELETE") {

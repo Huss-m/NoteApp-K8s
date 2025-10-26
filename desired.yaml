@@ -1,0 +1,159 @@
+---
+apiVersion: v1
+data:
+  MONGODB_DATABASE: NotesDb
+  MONGODB_HOST: mongodb-service
+  MONGODB_PORT: "27017"
+kind: ConfigMap
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: noteapp:/ConfigMap:notes/notes-config
+  name: notes-config
+  namespace: notes
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: noteapp:/Namespace:default/notes
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+  name: notes
+
+---
+apiVersion: v1
+data:
+  MONGODB_PASS: ++++++++
+  MONGODB_USER: ++++++++
+kind: Secret
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: noteapp:/Secret:notes/notes-secret
+  name: notes-secret
+  namespace: notes
+type: Opaque
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: noteapp:/Service:notes/mongodb-service
+  name: mongodb-service
+  namespace: notes
+spec:
+  clusterIP: None
+  ports:
+  - port: 27017
+    targetPort: 27017
+  selector:
+    app: mongodb
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: noteapp:/Service:notes/notes-service
+  name: notes-service
+  namespace: notes
+spec:
+  ports:
+  - port: 80
+    targetPort: 8080
+  selector:
+    app: notes-mvc
+  type: LoadBalancer
+
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: noteapp:apps/Deployment:notes/notes-mvc
+  labels:
+    app: notes-mvc
+  name: notes-mvc
+  namespace: notes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notes-mvc
+  template:
+    metadata:
+      labels:
+        app: notes-mvc
+    spec:
+      containers:
+      - envFrom:
+        - configMapRef:
+            name: notes-config
+        - secretRef:
+            name: notes-secret
+        image: hussein9/notes-mvc:v2
+        imagePullPolicy: Always
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 10
+        name: web
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 200m
+            memory: 256Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  annotations:
+    argocd.argoproj.io/tracking-id: noteapp:apps/StatefulSet:notes/mongodb
+  name: mongodb
+  namespace: notes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  serviceName: mongodb-service
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - args:
+        - --bind_ip_all
+        image: mongo:6
+        name: mongodb
+        ports:
+        - containerPort: 27017
+        volumeMounts:
+        - mountPath: /data/db
+          name: mongo-data
+  volumeClaimTemplates:
+  - metadata:
+      name: mongo-data
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 1Gi
+      storageClassName: "ebs-sc"
+
